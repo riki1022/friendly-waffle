@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>チップ注文システム</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 10px;
+        }
+
+        .container {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            max-width: 400px;
+            width: 100%;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 1.5rem;
+        }
+
+        h1 {
+            color: #333;
+            font-size: 1.8rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .device-info {
+            background: #f0f8ff;
+            padding: 10px;
+            border-radius: 10px;
+            font-size: 0.8rem;
+            color: #666;
+            margin-bottom: 1rem;
+        }
+
+        .connection-status {
+            padding: 8px;
+            border-radius: 8px;
+            font-size: 0.8rem;
+            margin-bottom: 1rem;
+            text-align: center;
+            font-weight: bold;
+        }
+
+        .status-connected {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status-disconnected {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .name-input {
+            margin-bottom: 1.5rem;
+        }
+
+        .name-input label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: bold;
+            color: #555;
+            font-size: 1rem;
+        }
+
+        .name-input input {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e1e1e1;
+            border-radius: 15px;
+            font-size: 1.1rem;
+            transition: border-color 0.3s;
+        }
+
+        .name-input input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .tab-container {
+            display: flex;
+            margin-bottom: 1rem;
+            background: #f8f9fa;
+            border-radius: 20px;
+            padding: 8px;
+        }
+
+        .tab {
+            flex: 1;
+            padding: 15px;
+            text-align: center;
+            background: transparent;
+            border: none;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: bold;
+            font-size: 1.1rem;
+        }
+
+        .tab.active {
+            background: #667eea;
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .chip-content {
+            display: none;
+            padding: 1.5rem;
+            background: #f8f9fa;
+            border-radius: 20px;
+            margin-bottom: 1rem;
+        }
+
+        .chip-content.active {
+            display: block;
+        }
+
+        .chip-info {
+            text-align: center;
+            margin-bottom: 1.5rem;
+            padding: 1.5rem;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .chip-value {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 0.5rem;
+        }
+
+        .chip-price {
+            font-size: 1.4rem;
+            color: #667eea;
+            font-weight: bold;
+        }
+
+        .quantity-section {
+            text-align: center;
+        }
+
+        .quantity-label {
+            font-weight: bold;
+            color: #555;
+            margin-bottom: 1rem;
+            font-size: 1.1rem;
+        }
+
+        .quantity-controls {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .quantity-btn {
+            width: 50px;
+            height: 50px;
+            border: 2px solid #667eea;
+            background: white;
+            color: #667eea;
+            border-radius: 50%;
+            font-size: 1.5rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .quantity-btn:hover {
+            background: #667eea;
+            color: white;
+            transform: scale(1.1);
+        }
+
+        .quantity-display {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #333;
+            min-width: 60px;
+            text-align: center;
+        }
+
+        .quick-select {
+            display: flex;
+            gap: 0.5rem;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .quick-btn {
+            padding: 8px 16px;
+            background: #e9ecef;
+            border: 1px solid #dee2e6;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 0.9rem;
+        }
+
+        .quick-btn:hover {
+            background: #667eea;
+            color: white;
+        }
+
+        .total-section {
+            background: #f8f9fa;
+            padding: 1.5rem;
+            border-radius: 20px;
+            margin-bottom: 1.5rem;
+        }
+
+        .total-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.5rem;
+            color: #555;
+            font-size: 1rem;
+        }
+
+        .total-final {
+            display: flex;
+            justify-content: space-between;
+            font-size: 1.4rem;
+            font-weight: bold;
+            color: #333;
+            border-top: 2px solid #e1e1e1;
+            padding-top: 1rem;
+            margin-top: 1rem;
+        }
+
+        .order-btn {
+            width: 100%;
+            padding: 18px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 20px;
+            font-size: 1.3rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .order-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+        }
+
+        .order-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .success-message {
+            display: none;
+            background: #d4edda;
+            color: #155724;
+            padding: 1rem;
+            border-radius: 15px;
+            margin-bottom: 1rem;
+            text-align: center;
+            font-weight: bold;
+        }
+
+        .error-message {
+            display: none;
+            background: #f8d7da;
+            color: #721c24;
+            padding: 1rem;
+            border-radius: 15px;
+            margin-bottom: 1rem;
+            text-align: center;
+            font-weight: bold;
+        }
+
+        /* スマホ最適化 */
+        @media (max-width: 480px) {
+            .container {
+                padding: 1rem;
+                margin: 5px;
+            }
+            
+            h1 {
+                font-size: 1.5rem;
+            }
+            
+            .chip-value {
+                font-size: 1.8rem;
+            }
+            
+            .chip-price {
+                font-size: 1.2rem;
+            }
+            
+            .quantity-btn {
+                width: 45px;
+                height: 45px;
+                font-size: 1.3rem;
+            }
+            
+            .quantity-display {
+                font-size: 1.8rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎰 カジノチップ注文</h1>
+            <div class="device-info" id="deviceInfo">
+                端末情報を取得中...
+            </div>
+            <div class="connection-status" id="connectionStatus">
+                🔌 Firebaseに接続中...
+            </div>
+        </div>
+        
+        <div class="success-message" id="successMessage">
+            注文が完了しました！
+        </div>
+
+        <div class="error-message" id="errorMessage">
+            エラーが発生しました。再度お試しください。
+        </div>
+
+        <form id="orderForm">
+            <div class="name-input">
+                <label for="customerName">お名前</label>
+                <input type="text" id="customerName" name="customerName" required placeholder="お名前を入力してください">
+            </div>
+
+            <div class="tab-container">
+                <button type="button" class="tab active" data-chip="100">100</button>
+                <button type="button" class="tab" data-chip="50">50</button>
+                <button type="button" class="tab" data-chip="10">10</button>
+            </div>
+
+            <div class="chip-content active" data-content="100">
+                <div class="chip-info">
+                    <div class="chip-value">100チップ</div>
+                    <div class="chip-price">10,000円/枚</div>
+                </div>
+                <div class="quantity-section">
+                    <div class="quantity-label">枚数を選択</div>
+                    <div class="quantity-controls">
+                        <button type="button" class="quantity-btn" onclick="changeQuantity('100', -1)">−</button>
+                        <div class="quantity-display" id="qty100Display">0</div>
+                        <button type="button" class="quantity-btn" onclick="changeQuantity('100', 1)">+</button>
+                    </div>
+                    <div class="quick-select">
+                        <button type="button" class="quick-btn" onclick="setQuantity('100', 5)">5枚</button>
+                        <button type="button" class="quick-btn" onclick="setQuantity('100', 10)">10枚</button>
+                        <button type="button" class="quick-btn" onclick="setQuantity('100', 20)">20枚</button>
+                        <button type="button" class="quick-btn" onclick="setQuantity('100', 0)">リセット</button>
+                    </div>
+                </div>
+                <input type="hidden" id="qty100" name="qty100" value="0">
+            </div>
+
+            <div class="chip-content" data-content="50">
+                <div class="chip-info">
+                    <div class="chip-value">50チップ</div>
+                    <div class="chip-price">5,000円/枚</div>
+                </div>
+                <div class="quantity-section">
+                    <div class="quantity-label">枚数を選択</div>
+                    <div class="quantity-controls">
+                        <button type="button" class="quantity-btn" onclick="changeQuantity('50', -1)">−</button>
+                        <div class="quantity-display" id="qty50Display">0</div>
+                        <button type="button" class="quantity-btn" onclick="changeQuantity('50', 1)">+</button>
+                    </div>
+                    <div class="quick-select">
+                        <button type="button" class="quick-btn" onclick="setQuantity('50', 10)">10枚</button>
+                        <button type="button" class="quick-btn" onclick="setQuantity('50', 20)">20枚</button>
+                        <button type="button" class="quick-btn" onclick="setQuantity('50', 50)">50枚</button>
+                        <button type="button" class="quick-btn" onclick="setQuantity('50', 0)">リセット</button>
+                    </div>
+                </div>
+                <input type="hidden" id="qty50" name="qty50" value="0">
+            </div>
+
+            <div class="chip-content" data-content="10">
+                <div class="chip-info">
+                    <div class="chip-value">10チップ</div>
+                    <div class="chip-price">1,000円/枚</div>
+                </div>
+                <div class="quantity-section">
+                    <div class="quantity-label">枚数を選択</div>
+                    <div class="quantity-controls">
+                        <button type="button" class="quantity-btn" onclick="changeQuantity('10', -1)">−</button>
+                        <div class="quantity-display" id="qty10Display">0</div>
+                        <button type="button" class="quantity-btn" onclick="changeQuantity('10', 1)">+</button>
+                    </div>
+                    <div class="quick-select">
+                        <button type="button" class="quick-btn" onclick="setQuantity('10', 20)">20枚</button>
+                        <button type="button" class="quick-btn" onclick="setQuantity('10', 50)">50枚</button>
+                        <button type="button" class="quick-btn" onclick="setQuantity('10', 100)">100枚</button>
+                        <button type="button" class="quick-btn" onclick="setQuantity('10', 0)">リセット</button>
+                    </div>
+                </div>
+                <input type="hidden" id="qty10" name="qty10" value="0">
+            </div>
+
+            <div class="total-section">
+                <div class="total-item">
+                    <span>100チップ:</span>
+                    <span id="total100">0円 (0枚)</span>
+                </div>
+                <div class="total-item">
+                    <span>50チップ:</span>
+                    <span id="total50">0円 (0枚)</span>
+                </div>
+                <div class="total-item">
+                    <span>10チップ:</span>
+                    <span id="total10">0円 (0枚)</span>
+                </div>
+                <div class="total-final">
+                    <span>合計金額:</span>
+                    <span id="totalAmount">0円</span>
+                </div>
+            </div>
+
+            <button type="submit" class="order-btn" id="orderBtn">注文する</button>
+        </form>
+    </div>
+
+    <!-- Firebase SDK -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/firebase/9.23.0/firebase-app-compat.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/firebase/9.23.0/firebase-database-compat.min.js"></script>
+
+    <script>
+        // Firebase設定（ここに自分のFirebase設定を入力してください）
+        const firebaseConfig = {
+            // 🔥 ここにFirebaseの設定情報を入力してください
+            // 以下はサンプル - 実際の設定に置き換えてください
+            apiKey: "AIzaSyA1OL1xzPOJgRBxoEKv8FyG-xkOckEYRIY",
+            authDomain: "order-management-5b4d7.firebaseapp.com",
+            databaseURL: "https://order-management-5b4d7-default-rtdb.asia-southeast1.firebasedatabase.app",
+            projectId: "order-management-5b4d7",
+            storageBucket: "order-management-5b4d7.firebasestorage.app",
+            messagingSenderId: "686484193237",
+            appId: "1:686484193237:web:85342c56f3633f0787c75c",
+             measurementId: "G-VYLFE40GVF"
+        };
+
+        // Firebase初期化
+        let database;
+        let isFirebaseConnected = false;
+
+        try {
+            firebase.initializeApp(firebaseConfig);
+            database = firebase.database();
+            isFirebaseConnected = true;
+            updateConnectionStatus(true);
+        } catch (error) {
+            console.error('Firebase接続エラー:', error);
+            updateConnectionStatus(false);
+            // Firebaseに接続できない場合はlocalStorageを使用
+            console.log('localStorageモードで動作します');
+        }
+
+        // 接続状態の表示更新
+        function updateConnectionStatus(connected) {
+            const statusElement = document.getElementById('connectionStatus');
+            if (connected) {
+                statusElement.textContent = '🌐 Firebase接続中 - リアルタイム同期有効';
+                statusElement.className = 'connection-status status-connected';
+            } else {
+                statusElement.textContent = '📱 オフラインモード - 端末内保存';
+                statusElement.className = 'connection-status status-disconnected';
+            }
+        }
+
+        // 端末情報を取得・表示
+        function getDeviceInfo() {
+            const deviceInfo = {
+                userAgent: navigator.userAgent,
+                platform: navigator.platform,
+                language: navigator.language,
+                screenWidth: screen.width,
+                screenHeight: screen.height,
+                timestamp: new Date().toLocaleString(),
+                deviceId: getDeviceId()
+            };
+
+            // 簡易的なデバイス判定
+            const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+            const deviceType = isMobile ? 'モバイル' : 'デスクトップ';
+            
+            // ブラウザ判定
+            let browserName = 'Unknown';
+            if (navigator.userAgent.includes('Chrome')) browserName = 'Chrome';
+            else if (navigator.userAgent.includes('Firefox')) browserName = 'Firefox';
+            else if (navigator.userAgent.includes('Safari')) browserName = 'Safari';
+            else if (navigator.userAgent.includes('Edge')) browserName = 'Edge';
+
+            document.getElementById('deviceInfo').innerHTML = 
+                `${deviceType} | ${browserName} | ${deviceInfo.screenWidth}×${deviceInfo.screenHeight}`;
+
+            return deviceInfo;
+        }
+
+        // デバイスID生成（簡易版）
+        function getDeviceId() {
+            let deviceId = localStorage.getItem('deviceId');
+            if (!deviceId) {
+                deviceId = 'device_' + Math.random().toString(36).substr(2, 9) + '_' + Date.now();
+                localStorage.setItem('deviceId', deviceId);
+            }
+            return deviceId;
+        }
+
+        // タブ切り替え機能
+        const tabs = document.querySelectorAll('.tab');
+        const contents = document.querySelectorAll('.chip-content');
+
+        tabs.forEach(tab => {
+            tab.addEventListener('click', () => {
+                tabs.forEach(t => t.classList.remove('active'));
+                contents.forEach(c => c.classList.remove('active'));
+
+                tab.classList.add('active');
+                const chipValue = tab.dataset.chip;
+                document.querySelector(`[data-content="${chipValue}"]`).classList.add('active');
+            });
+        });
+
+        // 数量変更機能
+        function changeQuantity(chipType, delta) {
+            const currentQty = parseInt(document.getElementById(`qty${chipType}`).value);
+            const newQty = Math.max(0, currentQty + delta);
+            setQuantity(chipType, newQty);
+        }
+
+        function setQuantity(chipType, qty) {
+            document.getElementById(`qty${chipType}`).value = qty;
+            document.getElementById(`qty${chipType}Display`).textContent = qty;
+            calculateTotal();
+        }
+
+        // 合計金額計算
+        function calculateTotal() {
+            const qty100 = parseInt(document.getElementById('qty100').value) || 0;
+            const qty50 = parseInt(document.getElementById('qty50').value) || 0;
+            const qty10 = parseInt(document.getElementById('qty10').value) || 0;
+
+            const total100 = qty100 * 10000;
+            const total50 = qty50 * 5000;
+            const total10 = qty10 * 1000;
+
+            document.getElementById('total100').textContent = `${total100.toLocaleString()}円 (${qty100}枚)`;
+            document.getElementById('total50').textContent = `${total50.toLocaleString()}円 (${qty50}枚)`;
+            document.getElementById('total10').textContent = `${total10.toLocaleString()}円 (${qty10}枚)`;
+
+            const totalAmount = total100 + total50 + total10;
+            document.getElementById('totalAmount').textContent = `${totalAmount.toLocaleString()}円`;
+
+            // 注文ボタンの有効/無効切り替え
+            const hasQuantity = qty100 > 0 || qty50 > 0 || qty10 > 0;
+            const hasName = document.getElementById('customerName').value.trim() !== '';
+            document.getElementById('orderBtn').disabled = !(hasQuantity && hasName);
+        }
+
+        // 名前入力フィールドにイベントリスナー追加
+        document.getElementById('customerName').addEventListener('input', calculateTotal);
+
+        // Firebase/LocalStorageにデータを保存
+        function saveOrder(orderData) {
+            if (isFirebaseConnected) {
+                return saveToFirebase(orderData);
+            } else {
+                return saveToLocalStorage(orderData);
+            }
+        }
+
+        // Firebaseに保存
+        function saveToFirebase(orderData) {
+            return new Promise((resolve, reject) => {
+                const ordersRef = database.ref('orders');
+                const newOrderRef = ordersRef.push();
+                newOrderRef.set(orderData)
+                    .then(() => {
+                        console.log('Firebase保存成功');
+                        resolve();
+                    })
+                    .catch((error) => {
+                        console.error('Firebase保存エラー:', error);
+                        reject(error);
+                    });
+            });
+        }
+
+        // LocalStorageに保存（フォールバック）
+        function saveToLocalStorage(orderData) {
+            return new Promise((resolve, reject) => {
+                try {
+                    let orders = JSON.parse(localStorage.getItem('casinoOrders') || '[]');
+                    orders.push(orderData);
+                    localStorage.setItem('casinoOrders', JSON.stringify(orders));
+                    console.log('LocalStorage保存成功');
+                    resolve();
+                } catch (error) {
+                    console.error('LocalStorage保存エラー:', error);
+                    reject(error);
+                }
+            });
+        }
+
+        // 注文処理
+        document.getElementById('orderForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const customerName = document.getElementById('customerName').value.trim();
+            const qty100 = parseInt(document.getElementById('qty100').value) || 0;
+            const qty50 = parseInt(document.getElementById('qty50').value) || 0;
+            const qty10 = parseInt(document.getElementById('qty10').value) || 0;
+
+            if (!customerName || (qty100 === 0 && qty50 === 0 && qty10 === 0)) {
+                showError('お名前と1つ以上のチップを選択してください。');
+                return;
+            }
+
+            // 注文ボタンを無効化
+            const orderBtn = document.getElementById('orderBtn');
+            orderBtn.disabled = true;
+            orderBtn.textContent = '送信中...';
+
+            try {
+                const deviceInfo = getDeviceInfo();
+                const orderData = {
+                    customerName: customerName,
+                    chips: {
+                        chip100: qty100,
+                        chip50: qty50,
+                        chip10: qty10
+                    },
+                    totalAmount: qty100 * 10000 + qty50 * 5000 + qty10 * 1000,
+                    orderDate: new Date().toISOString(),
+                    timestamp: firebase.database.ServerValue.TIMESTAMP,
+                    deviceInfo: deviceInfo,
+                    id: Date.now()
+                };
+
+                await saveOrder(orderData);
+                
+                // 成功メッセージ表示
+                showSuccess('注文が完了しました！');
+                
+                // フォームリセット
+                resetForm();
+
+            } catch (error) {
+                console.error('注文エラー:', error);
+                showError('注文の送信に失敗しました。再度お試しください。');
+            } finally {
+                // 注文ボタンを有効化
+                orderBtn.disabled = false;
+                orderBtn.textContent = '注文する';
+                calculateTotal(); // ボタンの状態を正しく更新
+            }
+        });
+
+        // 成功メッセージ表示
+        function showSuccess(message) {
+            const element = document.getElementById('successMessage');
+            element.textContent = message;
+            element.style.display = 'block';
+            setTimeout(() => {
+                element.style.display = 'none';
+            }, 3000);
+        }
+
+        // エラーメッセージ表示
+        function showError(message) {
+            const element = document.getElementById('errorMessage');
+            element.textContent = message;
+            element.style.display = 'block';
+            setTimeout(() => {
+                element.style.display = 'none';
+            }, 5000);
+        }
+
+        // フォームリセット
+        function resetForm() {
+            setQuantity('100', 0);
+            setQuantity('50', 0);
+            setQuantity('10', 0);
+            document.getElementById('customerName').value = '';
+            calculateTotal();
+        }
+
+        // 初期化
+        getDeviceInfo();
+        calculateTotal();
+
+        // Firebase接続状態の監視
+        if (isFirebaseConnected) {
+            database.ref('.info/connected').on('value', function(snapshot) {
+                const connected = snapshot.val();
+                updateConnectionStatus(connected);
+            });
+        }
+    </script>
+</body>
+</html>
